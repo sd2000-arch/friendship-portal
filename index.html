@@ -959,7 +959,440 @@
 
 
 
-    
+    <!-- === Bollywood Recharge Plans Override v2 (Strict Zero-Rebuild) === -->
+<style>
+  #relic-title,
+  #relic-tagline,
+  #scroll-offering,
+  #scroll-tribute,
+  #scroll-blessings li {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #scroll-offering {
+    font-size: clamp(16px, 1.3vw, 18px);
+    line-height: 1.3;
+  }
+  #scroll-blessings {
+    gap: 5px;
+  }
+  #scroll-blessings li {
+    font-size: 15px;
+    line-height: 1.32;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__frpBollywoodPlansV2) return;
+  window.__frpBollywoodPlansV2 = true;
+
+  const PLANS = [
+    {
+      tier: "PLAN I",
+      lanternTag: "KABHI KHUSHI KABHI GAM",
+      title: "Kabhi Khushi Kabhi Gam",
+      tagline: "Apko pareshan nhi karenge hum",
+      fullTitle: "Kabhi Khushi Kabhi Gam, Apko Pareshan Nhi Karenge Hum",
+      tribute: "₹0 + Peaceful Vibes Only",
+      blessings: [
+        "2 messages a week with little follow up",
+        "2 memes a month",
+        "1 sticker"
+      ]
+    },
+    {
+      tier: "PLAN II",
+      lanternTag: "KAL HO NA HO",
+      title: "Kal Ho Na Ho",
+      tagline: "Par meme aur haal-chaal miss na ho",
+      fullTitle: "Kal Ho Na Ho, Par Meme Aur Haal-Chaal Miss Na Ho",
+      tribute: "₹0 + Timely Meme Reactions",
+      blessings: [
+        '4 messages a week (proper "aur batao?" follow-up)',
+        "4 memes a week",
+        "3 reels a week (watched, not just liked)",
+        "2 stickers a week"
+      ]
+    },
+    {
+      tier: "PLAN III",
+      lanternTag: "ZINDAGI NA MILEGI DOBARA",
+      title: "Zindagi Na Milegi Dobara",
+      tagline: "Har chugli mein full support hamara",
+      fullTitle: "Zindagi Na Milegi Dobara, Har Chugli Mein Full Support Hamara",
+      tribute: "₹0 + Unfiltered Gossip Rights",
+      blessings: [
+        "1 daily check-in (Good Morning or Good Night — flexible timing)",
+        "2 memes a day",
+        "2 voice-note rants a week (up to 10 mins each)",
+        "5 stickers a week (dramatic ones prioritized)"
+      ]
+    },
+    {
+      tier: "★ PLAN IV • LEGENDARY",
+      lanternTag: "★ JAB TAK HAI JAAN",
+      title: "Jab Tak Hai Jaan",
+      tagline: "Karte rahenge aapko pareshan",
+      fullTitle: "Jab Tak Hai Jaan, Karte Rahenge Aapko Pareshan",
+      tribute: "₹0 + Lifetime Bestie Loyalty",
+      blessings: [
+        "Unlimited messages (double-texting officially allowed)",
+        "5+ memes and reels a day (no refund on bad ones)",
+        "Unlimited late-night rants and overthinking calls",
+        'Unlimited sticker spam (plus random "kya chal raha hai?" pings)'
+      ]
+    }
+  ];
+
+  const hotspotsLayer = document.getElementById("lantern-hotspots-layer");
+  const relicPanel = document.getElementById("relic-panel");
+  const relicTier = document.getElementById("relic-tier");
+  const relicTitle = document.getElementById("relic-title");
+  const relicTagline = document.getElementById("relic-tagline");
+  const relicTribute = document.getElementById("relic-tribute");
+  const relicBlessings = document.getElementById("relic-blessings");
+
+  const stage4 = document.getElementById("stage-4-ui");
+  const scrollOffering = document.getElementById("scroll-offering");
+  const scrollTribute = document.getElementById("scroll-tribute");
+  const scrollBlessings = document.getElementById("scroll-blessings");
+  const recipientInput = document.getElementById("recipient-name-input");
+  const downloadBtn = document.getElementById("btn-download-receipt");
+
+  let activePlanIdx = null;
+  let isCustomActive = false;
+
+  function detectOldPlanIndex(text) {
+    const t = String(text || "").toLowerCase();
+    if (t.includes("dawn whisper") || t.includes("whisper pact")) return 0;
+    if (t.includes("sacred meme") || t.includes("meme tithe")) return 1;
+    if (t.includes("midnight sanctuary")) return 2;
+    if (t.includes("eternal bestie") || t.includes("bestie relic")) return 3;
+    return -1;
+  }
+
+  function resolvePlanIndex(node, fallbackIdx) {
+    const tagEl = node.querySelector(".lantern-node-tag");
+    const detected = detectOldPlanIndex(tagEl ? tagEl.textContent : node.textContent);
+    if (detected !== -1) {
+      node.dataset.bollyPlanIdx = String(detected);
+      return detected;
+    }
+    if (node.dataset.bollyPlanIdx !== undefined) {
+      return Number(node.dataset.bollyPlanIdx);
+    }
+    const idx = node.classList.contains("is-legendary")
+      ? 3
+      : Math.min(Math.max(0, fallbackIdx), PLANS.length - 1);
+    node.dataset.bollyPlanIdx = String(idx);
+    return idx;
+  }
+
+  function syncList(ulEl, items) {
+    if (!ulEl) return;
+    let same = ulEl.children.length === items.length;
+    if (same) {
+      for (let i = 0; i < items.length; i++) {
+        if (ulEl.children[i].textContent !== items[i]) {
+          same = false;
+          break;
+        }
+      }
+    }
+    if (same) return;
+    ulEl.innerHTML = "";
+    items.forEach((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ulEl.appendChild(li);
+    });
+  }
+
+  function renameLanterns() {
+    if (!hotspotsLayer) return;
+    const nodes = hotspotsLayer.querySelectorAll(".lantern-node");
+    nodes.forEach((node, i) => {
+      const idx = resolvePlanIndex(node, i);
+      const tagEl = node.querySelector(".lantern-node-tag");
+      const plan = PLANS[idx];
+      if (tagEl && plan && tagEl.textContent !== plan.lanternTag) {
+        tagEl.textContent = plan.lanternTag;
+      }
+    });
+  }
+
+  function applyToRelicPanel() {
+    if (isCustomActive || document.body.classList.contains("is-custom-sealing")) return;
+    const detected = detectOldPlanIndex(relicTitle ? relicTitle.textContent : "");
+    if (detected !== -1) activePlanIdx = detected;
+    if (activePlanIdx === null) return;
+
+    const plan = PLANS[activePlanIdx];
+    if (!plan) return;
+    if (relicTier && relicTier.textContent !== plan.tier) relicTier.textContent = plan.tier;
+    if (relicTitle && relicTitle.textContent !== plan.title) relicTitle.textContent = plan.title;
+    if (relicTagline && relicTagline.textContent !== plan.tagline) relicTagline.textContent = plan.tagline;
+    if (relicTribute && relicTribute.textContent !== plan.tribute) relicTribute.textContent = plan.tribute;
+    syncList(relicBlessings, plan.blessings);
+  }
+
+  function applyToStage4() {
+    if (isCustomActive || document.body.classList.contains("is-custom-sealing")) return;
+    const detected = detectOldPlanIndex(scrollOffering ? scrollOffering.textContent : "");
+    if (detected !== -1) activePlanIdx = detected;
+    if (activePlanIdx === null) return;
+
+    const plan = PLANS[activePlanIdx];
+    if (!plan) return;
+    if (scrollOffering && scrollOffering.textContent !== plan.fullTitle) {
+      scrollOffering.textContent = plan.fullTitle;
+    }
+    if (scrollTribute && scrollTribute.textContent !== plan.tribute) {
+      scrollTribute.textContent = plan.tribute;
+    }
+    syncList(scrollBlessings, plan.blessings);
+  }
+
+  function sweepAll() {
+    renameLanterns();
+    if (relicPanel && relicPanel.classList.contains("is-open")) applyToRelicPanel();
+    if (stage4 && stage4.classList.contains("is-active")) applyToStage4();
+  }
+
+  // Clear hardcoded fallback titles right away
+  if (relicTitle && detectOldPlanIndex(relicTitle.textContent) !== -1) {
+    relicTitle.textContent = PLANS[0].title;
+  }
+  if (scrollOffering && detectOldPlanIndex(scrollOffering.textContent) !== -1) {
+    scrollOffering.textContent = PLANS[3].fullTitle;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#custom-plan-seal")) {
+      isCustomActive = true;
+      activePlanIdx = null;
+      return;
+    }
+    if (e.target.closest("#btn-replay-journey")) {
+      isCustomActive = false;
+      activePlanIdx = null;
+      return;
+    }
+    const lantern = e.target.closest(".lantern-node");
+    if (lantern && !document.body.classList.contains("is-custom-sealing")) {
+      isCustomActive = false;
+      const all = hotspotsLayer ? Array.from(hotspotsLayer.querySelectorAll(".lantern-node")) : [];
+      activePlanIdx = resolvePlanIndex(lantern, Math.max(0, all.indexOf(lantern)));
+      setTimeout(applyToRelicPanel, 0);
+      setTimeout(applyToRelicPanel, 50);
+      setTimeout(applyToRelicPanel, 150);
+    }
+    if (e.target.closest("#btn-seal-covenant") && !document.body.classList.contains("is-custom-sealing")) {
+      setTimeout(applyToStage4, 150);
+      setTimeout(applyToStage4, 600);
+    }
+  }, true);
+
+  // Observe mutations (including characterData) + lightweight periodic guard
+  const obsOpts = { attributes: true, attributeFilter: ["class"], childList: true, characterData: true, subtree: true };
+  if (hotspotsLayer) new MutationObserver(renameLanterns).observe(hotspotsLayer, obsOpts);
+  if (relicPanel) new MutationObserver(sweepAll).observe(relicPanel, obsOpts);
+  if (stage4) new MutationObserver(sweepAll).observe(stage4, obsOpts);
+
+  sweepAll();
+  setInterval(sweepAll, 250);
+
+  // PNG Receipt Downloader for the 4 Bollywood plans
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let current = "";
+    for (const word of words) {
+      const test = current ? current + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    const shown = maxLines ? lines.slice(0, maxLines) : lines;
+    shown.forEach((ln, idx) => ctx.fillText(ln, x, y + idx * lineHeight));
+    return y + shown.length * lineHeight;
+  }
+
+  function downloadPlanReceipt(plan) {
+    const recipient = (recipientInput && recipientInput.value.trim()) || "Chosen Friend";
+    const W = 900, H = 1340;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0b110d");
+    bg.addColorStop(0.5, "#050706");
+    bg.addColorStop(1, "#0a0e0b");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(W / 2, 220, 20, W / 2, 220, 440);
+    glow.addColorStop(0, "rgba(201, 162, 85, 0.16)");
+    glow.addColorStop(1, "rgba(5, 7, 6, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "#c9a255";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = "rgba(201, 162, 85, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#c9a255";
+    ctx.font = '600 15px "Cinzel", Georgia, serif';
+    ctx.fillText("◆ ROYAL ARCHIVE OF ETERNAL FRIENDSHIP ◆", W / 2, 114);
+
+    const titleGrad = ctx.createLinearGradient(0, 140, 0, 200);
+    titleGrad.addColorStop(0, "#fff3d1");
+    titleGrad.addColorStop(0.5, "#d4af6a");
+    titleGrad.addColorStop(1, "#8c6726");
+    ctx.fillStyle = titleGrad;
+    ctx.font = '700 48px "Cinzel Decorative", "Cinzel", Georgia, serif';
+    ctx.fillText("COVENANT SEALED", W / 2, 184);
+
+    const rule = ctx.createLinearGradient(160, 0, W - 160, 0);
+    rule.addColorStop(0, "rgba(201,162,85,0)");
+    rule.addColorStop(0.5, "rgba(201,162,85,0.85)");
+    rule.addColorStop(1, "rgba(201,162,85,0)");
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(160, 218);
+    ctx.lineTo(W - 160, 218);
+    ctx.stroke();
+
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("RECIPIENT", W / 2, 272);
+    ctx.fillStyle = "#f6e2b3";
+    ctx.font = '600 38px "Cormorant Garamond", Georgia, serif';
+    let y = wrapText(ctx, recipient, W / 2, 318, 700, 44, 2);
+
+    y += 30;
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("CHOSEN OFFERING", W / 2, y);
+    y += 40;
+    ctx.fillStyle = "#fff3d1";
+    ctx.font = '600 30px "Cormorant Garamond", Georgia, serif';
+    y = wrapText(ctx, plan.fullTitle, W / 2, y, 720, 38, 2);
+
+    y += 28;
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("TRIBUTE OWED", W / 2, y);
+    y += 34;
+    ctx.fillStyle = "#f6e2b3";
+    ctx.font = '600 26px "Cormorant Garamond", Georgia, serif';
+    y = wrapText(ctx, plan.tribute, W / 2, y, 680, 32, 2);
+
+    y += 22;
+    ctx.strokeStyle = rule;
+    ctx.beginPath();
+    ctx.moveTo(210, y);
+    ctx.lineTo(W - 210, y);
+    ctx.stroke();
+
+    y += 44;
+    ctx.fillStyle = "#c9a255";
+    ctx.font = '600 14px "Cinzel", Georgia, serif';
+    ctx.fillText("TERMS & BLESSINGS", W / 2, y);
+    y += 42;
+    ctx.textAlign = "left";
+    ctx.font = '500 23px "Cormorant Garamond", Georgia, serif';
+    plan.blessings.forEach((item) => {
+      ctx.fillStyle = "#c9a255";
+      ctx.fillText("◆", 104, y);
+      ctx.fillStyle = "#ebe2cf";
+      y = wrapText(ctx, item, 134, y, 660, 31, 2);
+      y += 14;
+    });
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(246, 226, 179, 0.85)";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("VALIDITY: UNTIL THE STARS BURN OUT (STRICTLY NON-REFUNDABLE)", W / 2, 1085);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = 'italic 20px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText("Certified by Agent P (Grand Strategist) & Psyduck (Head of Chaos)", 88, 1170);
+    ctx.fillStyle = "rgba(201, 162, 85, 0.78)";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("REF ID: #FRP-2026-∞", 88, 1204);
+
+    const cx = 740, cy = 1178, r = 64;
+    ctx.save();
+    const sg = ctx.createRadialGradient(cx - 18, cy - 18, 6, cx, cy, r);
+    sg.addColorStop(0, "#ce373c");
+    sg.addColorStop(0.55, "#9b1e22");
+    sg.addColorStop(1, "#4e0c0f");
+    ctx.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const rad = r + Math.sin(a * 9) * 3.5;
+      const px = cx + Math.cos(a) * rad;
+      const py = cy + Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#611013";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(246, 226, 179, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff3d1";
+    ctx.font = '700 12px "Cinzel", Georgia, serif';
+    ctx.fillText("RECHARGE", cx, cy - 6);
+    ctx.font = '700 15px "Cinzel", Georgia, serif';
+    ctx.fillText("SEALED", cx, cy + 12);
+    ctx.fillStyle = "#f6e2b3";
+    ctx.font = '500 10px Georgia, serif';
+    ctx.fillText("◆ 2026 ◆", cx, cy + 28);
+    ctx.restore();
+
+    const safeName = recipient.replace(/[^a-z0-9_-]+/gi, "-").toLowerCase() || "friend";
+    const link = document.createElement("a");
+    link.download = `sacred-covenant-${safeName}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", (e) => {
+      if (!isCustomActive && activePlanIdx !== null && PLANS[activePlanIdx]) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        downloadPlanReceipt(PLANS[activePlanIdx]);
+      }
+    }, true);
+  }
+})();
+</script>
+<!-- === End Bollywood Plans Override v2 === -->
 
   
   </body>
