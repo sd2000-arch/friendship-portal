@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>The Sacred Friendship Recharge Portal</title>
+    <meta name="description" content="A sacred ancient sanctuary portal where Agent P and Psyduck restore your expiring Friendship Plan." />
+
+    <!-- Google Fonts: Cinzel Decorative, Cinzel, Cormorant Garamond -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="module" crossorigin src="./assets/index-ClZNVUl_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B28yRHxk.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="shake-root">
+        <!-- Layer 1: Fullscreen WebGL 2.5D Living Stage -->
+        <div id="webgl-container" aria-hidden="true"></div>
+
+        <!-- Layer 2: Aspect-Locked Cover Stage Overlay (Characters, Desk FG, Spell Sigil, Lanterns) -->
+        <div id="stage-cover-layer">
+          <!-- Stage 2: 3-Layer Reception Compositing -->
+          <div id="reception-scene-layer" aria-hidden="true">
+            <div class="shrine-ambient-glow"></div>
+
+            <!-- Middle Layer: Perry & Psyduck behind wooden counter -->
+            <div id="sprite-perry" class="character-sprite">
+              <img src="./assets/characters/perry.png" alt="Agent Perry the Platypus" draggable="false" />
+            </div>
+
+            <div id="sprite-psyduck" class="character-sprite">
+              <div class="psy-runes" aria-hidden="true">
+                <span class="psy-q q1">?</span>
+                <span class="psy-q q2">?</span>
+                <span class="psy-q q3">?</span>
+              </div>
+              <img src="./assets/characters/psyduck.png" alt="Psyduck the Assistant Archivist" draggable="false" />
+            </div>
+
+            <!-- Front Layer: Surgical RGBA Foreground Desk Mask -->
+            <img id="reception-desk-fg" src="./assets/scenes/reception_desk_fg.png" alt="" draggable="false" />
+            <div class="desk-candle-wash"></div>
+
+            <!-- Runic Spell Sigil over Open Ledger Book -->
+            <div id="spell-sigil-anchor">
+              <button id="btn-spell-channel" class="interactive" type="button" aria-label="Hold to Channel Recharge Spell">
+                <span class="spell-halo" aria-hidden="true"></span>
+                <svg class="spell-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g class="spell-outer-ring">
+                    <circle cx="100" cy="100" r="88" stroke="rgba(201,162,85,0.55)" stroke-width="1" stroke-dasharray="6 5" />
+                    <circle cx="100" cy="100" r="80" stroke="rgba(246,226,179,0.75)" stroke-width="1.2" />
+                    <polygon points="100,14 186,100 100,186 14,100" stroke="rgba(201,162,85,0.45)" stroke-width="0.9" />
+                  </g>
+                  <g class="spell-inner-ring">
+                    <circle cx="100" cy="100" r="62" stroke="rgba(246,226,179,0.55)" stroke-width="1" stroke-dasharray="3 6" />
+                    <polygon points="100,40 152,130 48,130" stroke="rgba(201,162,85,0.48)" stroke-width="0.9" />
+                    <polygon points="100,160 152,70 48,70" stroke="rgba(201,162,85,0.48)" stroke-width="0.9" />
+                  </g>
+                  <circle
+                    id="spell-progress-circle"
+                    cx="100"
+                    cy="100"
+                    r="72"
+                    stroke="#FFF3D1"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="452.39"
+                    stroke-dashoffset="452.39"
+                  />
+                </svg>
+                <span class="spell-core-label">CHANNEL</span>
+              </button>
+              <div class="spell-caption">
+                HOLD TO CHANNEL RECHARGE SPELL
+                <span class="spell-subcaption">or click once to invoke the ritual</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 3: Spatial Mystical Lantern Hotspots (injected dynamically from content.js) -->
+          <div id="lantern-hotspots-layer"></div>
+        </div>
+
+        <!-- Layer 3: Real-Camera Video Transition Layer -->
+        <div id="video-layer" aria-hidden="true">
+          <video id="transition-video" muted playsinline preload="auto"></video>
+        </div>
+
+        <!-- Layer 4: Golden Sun-Flare Handoff Veil -->
+        <div id="flare-veil" aria-hidden="true"></div>
+
+        <!-- Layer 5: Cinematic Vignette & 35mm Film Grain -->
+        <div id="vignette-layer" aria-hidden="true"></div>
+        <div id="grain-layer" aria-hidden="true"></div>
+
+        <!-- Layer 6: Stage UI Screens -->
+        <main id="ui-layer">
+          <!-- STAGE 1: THE THRESHOLD -->
+          <section id="stage-1-ui" class="stage-ui" aria-label="The Threshold">
+            <div class="stage1-header">
+              <div class="micro-label">
+                <span class="hairline"></span>
+                <span class="diamond"></span>
+                <span>SANCTUARY OF UNBROKEN BONDS</span>
+                <span class="diamond"></span>
+                <span class="hairline right"></span>
+              </div>
+              <h1 id="stage1-title" class="mythic-title stage1-title">YOUR BOND WANES</h1>
+              <p class="lore-copy stage1-alert">
+                Decree for <strong id="stage1-name">Chosen Friend</strong>: Thy Sacred Friendship Plan expires in...
+              </p>
+              <div id="countdown-display" class="stage1-countdown" aria-live="off">
+                <span id="cd-h">00</span>
+                <span class="cd-colon">:</span>
+                <span id="cd-m">04</span>
+                <span class="cd-colon">:</span>
+                <span id="cd-s" class="cd-sec">59</span>
+              </div>
+            </div>
+
+            <button id="btn-cross-threshold" class="interactive" type="button">
+              <span class="rune-ring-btn">
+                <svg class="rune-ring-outer" viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="56" stroke="rgba(201,162,85,0.68)" stroke-width="1" stroke-dasharray="6 4" />
+                  <circle cx="60" cy="60" r="49" stroke="rgba(246,226,179,0.75)" stroke-width="1.2" />
+                  <path d="M60 4 L63 11 L60 18 L57 11 Z" fill="#F6E2B3" />
+                  <path d="M60 102 L63 109 L60 116 L57 109 Z" fill="#F6E2B3" />
+                  <path d="M4 60 L11 57 L18 60 L11 63 Z" fill="#F6E2B3" />
+                  <path d="M102 60 L109 57 L116 60 L109 63 Z" fill="#F6E2B3" />
+                </svg>
+                <svg class="rune-ring-inner" viewBox="0 0 100 100" fill="none">
+                  <polygon points="50,8 92,50 50,92 8,50" stroke="rgba(201,162,85,0.7)" stroke-width="1" />
+                  <circle cx="50" cy="50" r="24" stroke="rgba(246,226,179,0.55)" stroke-width="1" />
+                </svg>
+                <span class="rune-ring-core"></span>
+              </span>
+              <span class="rune-trigger-label">CROSS THE THRESHOLD</span>
+            </button>
+          </section>
+
+          <!-- STAGE 2: THE SACRED RECEPTION UI -->
+          <section id="stage-2-ui" class="stage-ui" aria-label="The Sacred Reception">
+            <div id="dialogue-ribbon" class="interactive" role="button" tabindex="0" aria-label="Advance dialogue">
+              <div class="dialogue-head">
+                <div class="speaker-wrap">
+                  <span id="dialogue-speaker">AGENT P</span>
+                  <span id="dialogue-role">Grand Keeper of Bonds</span>
+                </div>
+                <button id="dialogue-skip" class="interactive" type="button">SKIP ◆</button>
+              </div>
+              <p id="dialogue-text"></p>
+              <div class="dialogue-footer">
+                <div class="beat-dots" aria-hidden="true">
+                  <span class="beat-dot is-active"></span>
+                  <span class="beat-dot"></span>
+                  <span class="beat-dot"></span>
+                </div>
+                <span id="dialogue-advance-hint">CLICK OR PRESS SPACE ◆</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- STAGE 3: THE CANOPY OF OFFERINGS UI -->
+          <section id="stage-3-ui" class="stage-ui" aria-label="The Canopy of Offerings">
+            <div class="stage3-header">
+              <h2 class="mythic-title stage3-title">CHOOSE THY COVENANT</h2>
+              <p class="lore-copy stage3-sub">Commune with the sacred lanterns to inspect each offering</p>
+            </div>
+
+            <aside id="relic-panel" class="interactive side-right" aria-live="polite">
+              <span class="corner-bracket tl"></span>
+              <span class="corner-bracket tr"></span>
+              <span class="corner-bracket bl"></span>
+              <span class="corner-bracket br"></span>
+              <button id="relic-close" class="relic-close interactive" type="button" aria-label="Close panel">✕</button>
+              <div id="relic-tier" class="relic-tier">OFFERING I</div>
+              <h3 id="relic-title" class="relic-title">The Dawn Whisper Pact</h3>
+              <p id="relic-tagline" class="relic-tagline"></p>
+              <div class="relic-divider"></div>
+              <div class="relic-tribute-label">SACRED TRIBUTE</div>
+              <div id="relic-tribute" class="relic-tribute"></div>
+              <ul id="relic-blessings" class="relic-blessings"></ul>
+              <button id="btn-seal-covenant" class="mythic-action interactive" type="button">
+                <span class="btn-diamond"></span>
+                <span>SEAL THIS COVENANT</span>
+                <span class="btn-diamond"></span>
+              </button>
+            </aside>
+          </section>
+
+          <!-- STAGE 4: THE COVENANT CLEARING UI -->
+          <section id="stage-4-ui" class="stage-ui" aria-label="The Covenant Clearing">
+            <div class="stage4-layout">
+              <article id="covenant-scroll">
+                <span class="corner-bracket tl"></span>
+                <span class="corner-bracket tr"></span>
+                <span class="corner-bracket bl"></span>
+                <span class="corner-bracket br"></span>
+
+                <div class="scroll-header-label">◆ ROYAL ARCHIVE OF ETERNAL FRIENDSHIP ◆</div>
+                <h2 class="mythic-title scroll-title">COVENANT SEALED</h2>
+                <div class="scroll-rule"></div>
+
+                <div class="scroll-meta-grid">
+                  <div class="scroll-field full">
+                    <div class="scroll-field-label">RECIPIENT</div>
+                    <div class="recipient-edit-wrap">
+                      <input
+                        id="recipient-name-input"
+                        class="interactive"
+                        type="text"
+                        maxlength="28"
+                        aria-label="Edit recipient name"
+                        value="Chosen Friend"
+                      />
+                      <span class="edit-icon" title="Click to edit">✎</span>
+                    </div>
+                  </div>
+                  <div class="scroll-field">
+                    <div class="scroll-field-label">CHOSEN OFFERING</div>
+                    <div id="scroll-offering" class="scroll-field-value">The Eternal Bestie Relic</div>
+`                  </div>
+                  <div class="scroll-field">
+                    <div class="scroll-field-label">TRIBUTE OWED</div>
+                    <div id="scroll-tribute" class="scroll-field-value">₹0 + Lifetime Loyalty</div>
+                  </div>
+                </div>
+
+                <ul id="scroll-blessings" class="scroll-blessings"></ul>
+
+                <div class="scroll-validity">
+                  VALIDITY: UNTIL THE STARS BURN OUT (STRICTLY NON-REFUNDABLE)
+                </div>
+
+                <div class="scroll-signoff">
+                  <div>Certified by <strong>Agent P</strong> (Grand Strategist) &amp; <strong>Psyduck</strong> (Head of Chaos)</div>
+                  <div class="scroll-ref">REF ID: #FRP-2026-∞</div>
+                </div>
+
+                <!-- Imperial Crimson & Burnished Gold Wax Seal -->
+                <svg id="wax-seal" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="waxGrad" cx="35%" cy="32%" r="70%">
+                      <stop offset="0%" stop-color="#ce373c" />
+                      <stop offset="55%" stop-color="#9b1e22" />
+                      <stop offset="100%" stop-color="#4e0c0f" />
+                    </radialGradient>
+                  </defs>
+                  <path
+                    d="M60 4 C68 6 72 10 80 9 C88 12 91 18 98 22 C104 29 104 36 110 44 C112 52 109 60 113 68 C110 77 104 82 102 90 C96 97 89 99 82 106 C74 109 68 113 60 112 C51 114 45 109 37 107 C30 101 23 99 18 91 C14 83 11 77 7 69 C9 60 6 52 10 44 C13 35 16 28 23 22 C29 17 34 11 42 9 C50 9 54 5 60 4 Z"
+                    fill="url(#waxGrad)"
+                    stroke="#611013"
+                    stroke-width="1.5"
+                  />
+                  <circle cx="60" cy="59" r="39" fill="none" stroke="rgba(246,226,179,0.78)" stroke-width="1.8" />
+                  <circle cx="60" cy="59" r="33" fill="none" stroke="rgba(201,162,85,0.48)" stroke-width="1" stroke-dasharray="3 2" />
+                  <text x="60" y="53" text-anchor="middle" fill="#FFF3D1" font-family="Cinzel, serif" font-size="9.5" font-weight="700" letter-spacing="1.4">RECHARGE</text>
+                  <text x="60" y="67" text-anchor="middle" fill="#FFF3D1" font-family="Cinzel, serif" font-size="11.5" font-weight="700" letter-spacing="1.8">SEALED</text>
+                  <text x="60" y="81" text-anchor="middle" fill="#F6E2B3" font-family="serif" font-size="7.5" letter-spacing="1.2">◆ 2026 ◆</text>
+                </svg>
+              </article>
+
+              <div class="stage4-actions">
+                <button id="btn-download-receipt" class="mythic-action interactive" type="button">
+                  <span class="btn-diamond"></span>
+                  <span>DOWNLOAD SACRED RECEIPT</span>
+                  <span class="btn-diamond"></span>
+                </button>
+                <button id="btn-change-covenant" class="mythic-action subtle interactive" type="button">
+                  <span>CHANGE COVENANT</span>
+                </button>
+                <button id="btn-replay-journey" class="mythic-action subtle interactive" type="button">
+                  <span>REPLAY JOURNEY</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Layer 7: 60fps Particle Engine Canvas -->
+        <canvas id="particle-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <!-- Layer 8: Minimal Persistent HUD -->
+      <header id="hud">
+        <nav id="chapter-tracker" aria-label="Chapter progress"></nav>
+        <button id="audio-toggle" class="is-on" type="button" aria-label="Toggle sanctuary audio">
+          <span class="audio-label">SOUND ◆ ON</span>
+          <span class="wave-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+      </header>
+
+      <!-- Layer 9: Opening Obsidian Curtain (Audio Unlock & Intro Reveal) -->
+      <div id="curtain" role="dialog" aria-modal="true" aria-label="Enter the Sanctuary">
+        <button id="curtain-trigger" type="button">
+          <span class="curtain-sigil-wrap">
+            <svg class="curtain-sigil-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="54" stroke="rgba(201,162,85,0.45)" stroke-width="1" stroke-dasharray="4 6" />
+              <polygon points="60,10 110,60 60,110 10,60" stroke="#C9A255" stroke-width="1.2" />
+              <polygon points="60,26 94,60 60,94 26,60" stroke="rgba(246,226,179,0.68)" stroke-width="1" />
+            </svg>
+            <span class="curtain-ember-core"></span>
+          </span>
+          <span class="curtain-title">The Sacred Friendship Portal</span>
+          <span class="curtain-prompt">Touch the Ember to Enter the Sanctuary</span>
+          <span id="preload-status">Awakening Sanctuary...</span>
+        </button>
+      </div>
+
+      <!-- Layer 10: Custom Golden Wisp Cursor (Desktop) -->
+      <div id="cursor-ring" aria-hidden="true"></div>
+      <div id="cursor-dot" aria-hidden="true"></div>
+    </div>
+    <!-- === Custom "Forge Your Own Plan" Patch (Zero-Rebuild) === -->
+<style>
+  /* Hide the real relic panel during the silent custom-plan handoff */
+  body.is-custom-sealing #relic-panel {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: none !important;
+  }
+
+  /* Trigger button on Stage 3 */
+  #btn-open-custom-plan {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 35;
+    padding: 10px 22px;
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+    background: rgba(5, 8, 6, 0.88);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.88), 0 0 14px rgba(201, 162, 85, 0.2);
+  }
+  #btn-open-custom-plan:hover {
+    transform: translateX(-50%) translateY(-2px);
+  }
+  #stage-3-ui.is-custom-open #btn-open-custom-plan {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Dark backdrop while typing */
+  #custom-plan-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(3, 5, 4, 0.56);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s var(--ease-mythic), visibility 0.3s;
+  }
+  #custom-plan-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Custom Plan panel matching #relic-panel */
+  #custom-plan-panel {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 45;
+    width: min(92vw, 440px);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 28px 30px 24px;
+    background: linear-gradient(180deg, #080c09ee, #050806f5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(201, 162, 85, 0.72);
+    border-bottom: 1px solid rgba(201, 162, 85, 0.72);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 42px rgba(201, 162, 85, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -46%);
+    transition: opacity 0.35s var(--ease-mythic), transform 0.35s var(--ease-mythic), visibility 0.35s;
+  }
+  #custom-plan-panel.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+  }
+
+  .custom-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .custom-field label {
+    font-family: var(--font-heading);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    color: var(--gold-antique);
+    text-transform: uppercase;
+  }
+  .custom-field label span {
+    color: var(--sage-ash);
+    letter-spacing: 0.12em;
+    text-transform: none;
+  }
+  .custom-input,
+  .custom-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    background: rgba(12, 16, 13, 0.9);
+    border: 1px solid rgba(201, 162, 85, 0.38);
+    border-radius: 2px;
+    color: #fff3d1;
+    caret-color: #f6e2b3;
+    font-family: var(--font-lore);
+    font-size: 17px;
+    line-height: 1.4;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .custom-input::placeholder,
+  .custom-textarea::placeholder {
+    color: rgba(143, 158, 145, 0.65);
+    font-style: italic;
+  }
+  .custom-input:focus,
+  .custom-textarea:focus {
+    border-color: var(--gold-radiant);
+    box-shadow: 0 0 12px rgba(246, 226, 179, 0.22);
+  }
+  .custom-textarea {
+    resize: vertical;
+    min-height: 82px;
+  }
+  #custom-plan-error {
+    min-height: 18px;
+    margin-bottom: 10px;
+    font-family: var(--font-lore);
+    font-style: italic;
+    font-size: 15px;
+    color: #f08a6c;
+  }
+  #custom-plan-seal {
+    width: 100%;
+  }
+
+  /* Ensure long custom text wraps cleanly on Stage 4 */
+  #scroll-offering,
+  #scroll-tribute,
+  #scroll-blessings li {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  @media (max-width: 768px) {
+    #btn-open-custom-plan {
+      bottom: 16px;
+      padding: 9px 16px;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+    }
+    #custom-plan-panel {
+      width: 94vw;
+      padding: 22px 18px 20px;
+    }
+    .custom-input,
+    .custom-textarea {
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  if (document.getElementById("btn-open-custom-plan")) return;
+
+  const stage3 = document.getElementById("stage-3-ui");
+  const stage4 = document.getElementById("stage-4-ui");
+  if (!stage3 || !stage4) return;
+
+  const DRAFT_KEY = "frp_custom_plan_draft_v1";
+  const DEFAULT_TRIBUTE = "Negotiable with Agent P.";
+  const DEFAULT_BLESSINGS = [
+    "Certified by Agent P with zero sudden ghosting clauses",
+    "Psyduck promises to lose this decree only once per season"
+  ];
+
+  // Inject trigger button + backdrop + modal inside Stage 3
+  const triggerBtn = document.createElement("button");
+  triggerBtn.id = "btn-open-custom-plan";
+  triggerBtn.className = "mythic-action interactive";
+  triggerBtn.type = "button";
+  triggerBtn.innerHTML =
+    '<span class="btn-diamond"></span><span>FORGE YOUR OWN PLAN</span><span class="btn-diamond"></span>';
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "custom-plan-backdrop";
+  backdrop.className = "interactive";
+
+  const panel = document.createElement("aside");
+  panel.id = "custom-plan-panel";
+  panel.className = "interactive";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Forge your own plan");
+  panel.innerHTML = `
+    <span class="corner-bracket tl"></span>
+    <span class="corner-bracket tr"></span>
+    <span class="corner-bracket bl"></span>
+    <span class="corner-bracket br"></span>
+    <button id="custom-plan-close" class="relic-close interactive" type="button" aria-label="Close custom plan">✕</button>
+    <div class="relic-tier">CUSTOM COVENANT</div>
+    <h3 class="relic-title">Forge Your Own Plan</h3>
+    <p class="relic-tagline">Inscribe your own sacred terms into the archive.</p>
+    <div class="relic-divider"></div>
+
+    <div class="custom-field">
+      <label for="custom-plan-name">Plan Name <span>(required)</span></label>
+      <input id="custom-plan-name" class="custom-input interactive" type="text" maxlength="45" placeholder="e.g., Unlimited Chai &amp; Fast Replies" autocomplete="off" />
+    </div>
+
+    <div class="custom-field">
+      <label for="custom-plan-tribute">Sacred Tribute / Price <span>(optional)</span></label>
+      <input id="custom-plan-tribute" class="custom-input interactive" type="text" maxlength="70" placeholder="e.g., 1 samosa treat &amp; 3 memes/week" autocomplete="off" />
+    </div>
+
+    <div class="custom-field">
+      <label for="custom-plan-blessings">Terms / Blessings <span>(optional, up to 3 lines)</span></label>
+      <textarea id="custom-plan-blessings" class="custom-textarea interactive" maxlength="240" placeholder="One clause per line&#10;e.g., Must laugh at bad jokes within 5 mins&#10;e.g., Emergency rant hotline included"></textarea>
+    </div>
+
+    <div id="custom-plan-error" role="alert"></div>
+
+    <button id="custom-plan-seal" class="mythic-action interactive" type="button">
+      <span class="btn-diamond"></span>
+      <span>SEAL THIS COVENANT</span>
+      <span class="btn-diamond"></span>
+    </button>
+  `;
+
+  stage3.appendChild(triggerBtn);
+  stage3.appendChild(backdrop);
+  stage3.appendChild(panel);
+
+  const closeBtn = document.getElementById("custom-plan-close");
+  const nameInput = document.getElementById("custom-plan-name");
+  const tributeInput = document.getElementById("custom-plan-tribute");
+  const blessingsInput = document.getElementById("custom-plan-blessings");
+  const errorBox = document.getElementById("custom-plan-error");
+  const sealCustomBtn = document.getElementById("custom-plan-seal");
+
+  const scrollOffering = document.getElementById("scroll-offering");
+  const scrollTribute = document.getElementById("scroll-tribute");
+  const scrollBlessings = document.getElementById("scroll-blessings");
+  const recipientInput = document.getElementById("recipient-name-input");
+  const downloadBtn = document.getElementById("btn-download-receipt");
+
+  let customModeActive = false;
+  let customPlan = null;
+  let bypassReset = false;
+
+  // Restore draft if available
+  try {
+    const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (saved) {
+      nameInput.value = saved.name || "";
+      tributeInput.value = saved.tribute || "";
+      blessingsInput.value = saved.blessings || "";
+    }
+  } catch (_) {}
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        name: nameInput.value,
+        tribute: tributeInput.value,
+        blessings: blessingsInput.value
+      }));
+    } catch (_) {}
+  }
+
+  function openPanel() {
+    const relicPanel = document.getElementById("relic-panel");
+    const relicClose = document.getElementById("relic-close");
+    if (relicPanel && relicPanel.classList.contains("is-open") && relicClose) {
+      relicClose.click();
+    }
+    errorBox.textContent = "";
+    backdrop.classList.add("is-open");
+    panel.classList.add("is-open");
+    stage3.classList.add("is-custom-open");
+    setTimeout(() => nameInput.focus(), 60);
+  }
+
+  function closePanel() {
+    backdrop.classList.remove("is-open");
+    panel.classList.remove("is-open");
+    stage3.classList.remove("is-custom-open");
+    errorBox.textContent = "";
+  }
+
+  // Keep typed keys from triggering global Space/Enter shortcuts
+  [nameInput, tributeInput, blessingsInput].forEach((el) => {
+    ["keydown", "keyup", "keypress"].forEach((evt) => {
+      el.addEventListener(evt, (e) => e.stopPropagation());
+    });
+    el.addEventListener("input", () => {
+      saveDraft();
+      if (errorBox.textContent) errorBox.textContent = "";
+    });
+  });
+
+  triggerBtn.addEventListener("click", openPanel);
+  closeBtn.addEventListener("click", closePanel);
+  backdrop.addEventListener("click", closePanel);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel.classList.contains("is-open")) {
+      closePanel();
+    }
+  });
+
+  // Apply custom plan text to Stage 4 safely (no infinite observer loop)
+  function applyCustomPlanToStage4() {
+    if (!customModeActive || !customPlan) return;
+    if (scrollOffering && scrollOffering.textContent !== customPlan.title) {
+      scrollOffering.textContent = customPlan.title;
+    }
+    if (scrollTribute && scrollTribute.textContent !== customPlan.tribute) {
+      scrollTribute.textContent = customPlan.tribute;
+    }
+    if (scrollBlessings) {
+      const desiredKey = JSON.stringify(customPlan.blessings);
+      if (scrollBlessings.getAttribute("data-custom-key") !== desiredKey ||
+          scrollBlessings.children.length !== customPlan.blessings.length) {
+        scrollBlessings.innerHTML = "";
+        customPlan.blessings.forEach((line) => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          scrollBlessings.appendChild(li);
+        });
+        scrollBlessings.setAttribute("data-custom-key", desiredKey);
+      } else {
+        let same = true;
+        customPlan.blessings.forEach((line, i) => {
+          if (scrollBlessings.children[i].textContent !== line) same = false;
+        });
+        if (!same) {
+          scrollBlessings.innerHTML = "";
+          customPlan.blessings.forEach((line) => {
+            const li = document.createElement("li");
+            li.textContent = line;
+            scrollBlessings.appendChild(li);
+          });
+        }
+      }
+    }
+  }
+
+  // Watch Stage 4 activation & DOM updates from the app bundle
+  const stage4Observer = new MutationObserver(() => {
+    if (customModeActive && customPlan && stage4.classList.contains("is-active")) {
+      applyCustomPlanToStage4();
+    }
+  });
+  stage4Observer.observe(stage4, { attributes: true, attributeFilter: ["class"] });
+  if (scrollOffering) stage4Observer.observe(scrollOffering, { childList: true, characterData: true, subtree: true });
+  if (scrollTribute) stage4Observer.observe(scrollTribute, { childList: true, characterData: true, subtree: true });
+  if (scrollBlessings) stage4Observer.observe(scrollBlessings, { childList: true, subtree: true });
+
+  // Clear custom mode when user picks or seals a built-in lantern or replays
+  document.addEventListener("click", (e) => {
+    if (bypassReset) return;
+    if (e.target.closest(".lantern-node")) {
+      customModeActive = false;
+      closePanel();
+    } else if (e.target.closest("#btn-seal-covenant") || e.target.closest("#btn-replay-journey")) {
+      customModeActive = false;
+    }
+  }, true);
+
+  // Trigger real built-in Stage 3 -> 4 transition seamlessly
+  sealCustomBtn.addEventListener("click", () => {
+    const title = nameInput.value.trim();
+    if (!title) {
+      errorBox.textContent = "Please name thy covenant before sealing.";
+      nameInput.focus();
+      return;
+    }
+    const tribute = tributeInput.value.trim() || DEFAULT_TRIBUTE;
+    const lines = blessingsInput.value
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 3)
+      .map((s) => s.slice(0, 100));
+
+    customPlan = {
+      title,
+      tribute,
+      blessings: lines.length ? lines : DEFAULT_BLESSINGS.slice()
+    };
+    saveDraft();
+
+    const lantern = document.querySelector("#lantern-hotspots-layer .lantern-node");
+    const realSealBtn = document.getElementById("btn-seal-covenant");
+    if (!lantern || !realSealBtn) {
+      errorBox.textContent = "Sanctuary lanterns are still loading — try again in a second.";
+      return;
+    }
+
+    customModeActive = true;
+    closePanel();
+    bypassReset = true;
+    document.body.classList.add("is-custom-sealing");
+
+    lantern.click();
+    setTimeout(() => {
+      realSealBtn.click();
+      applyCustomPlanToStage4();
+      setTimeout(applyCustomPlanToStage4, 300);
+      setTimeout(applyCustomPlanToStage4, 700);
+      setTimeout(() => {
+        document.getElementById("relic-panel")?.classList.remove("is-open");
+        document.body.classList.remove("is-custom-sealing");
+        bypassReset = false;
+      }, 650);
+    }, 60);
+  });
+
+  // Custom PNG receipt downloader (only fires when a Custom Covenant is active)
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let current = "";
+    for (const word of words) {
+      const test = current ? current + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    const shown = maxLines ? lines.slice(0, maxLines) : lines;
+    if (maxLines && lines.length > maxLines && shown.length) {
+      let last = shown[shown.length - 1];
+      while (last.length > 3 && ctx.measureText(last + "...").width > maxWidth) {
+        last = last.slice(0, -1);
+      }
+      shown[shown.length - 1] = last + "...";
+    }
+    shown.forEach((ln, idx) => ctx.fillText(ln, x, y + idx * lineHeight));
+    return y + shown.length * lineHeight;
+  }
+
+  function downloadCustomReceipt() {
+    const recipient = (recipientInput && recipientInput.value.trim()) || "Chosen Friend";
+    const W = 900, H = 1240;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Obsidian background + soft lantern glow
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0b110d");
+    bg.addColorStop(0.5, "#050706");
+    bg.addColorStop(1, "#0a0e0b");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(W / 2, 220, 20, W / 2, 220, 440);
+    glow.addColorStop(0, "rgba(201, 162, 85, 0.16)");
+    glow.addColorStop(1, "rgba(5, 7, 6, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Borders + corner brackets
+    ctx.strokeStyle = "#c9a255";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = "rgba(201, 162, 85, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+
+    // Header & Title
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#c9a255";
+    ctx.font = '600 15px "Cinzel", Georgia, serif';
+    ctx.fillText("◆ ROYAL ARCHIVE OF ETERNAL FRIENDSHIP ◆", W / 2, 118);
+
+    const titleGrad = ctx.createLinearGradient(0, 145, 0, 205);
+    titleGrad.addColorStop(0, "#fff3d1");
+    titleGrad.addColorStop(0.5, "#d4af6a");
+    titleGrad.addColorStop(1, "#8c6726");
+    ctx.fillStyle = titleGrad;
+    ctx.font = '700 48px "Cinzel Decorative", "Cinzel", Georgia, serif';
+    ctx.fillText("COVENANT SEALED", W / 2, 190);
+
+    // Divider rule
+    const rule = ctx.createLinearGradient(160, 0, W - 160, 0);
+    rule.addColorStop(0, "rgba(201,162,85,0)");
+    rule.addColorStop(0.5, "rgba(201,162,85,0.85)");
+    rule.addColorStop(1, "rgba(201,162,85,0)");
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(160, 224);
+    ctx.lineTo(W - 160, 224);
+    ctx.stroke();
+
+    // Recipient
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("RECIPIENT", W / 2, 282);
+    ctx.fillStyle = "#f6e2b3";
+    ctx.font = '600 40px "Cormorant Garamond", Georgia, serif';
+    let y = wrapCanvasText(ctx, recipient, W / 2, 330, 700, 46, 2);
+
+    // Offering
+    y += 38;
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("CUSTOM COVENANT", W / 2, y);
+    y += 42;
+    ctx.fillStyle = "#fff3d1";
+    ctx.font = '600 34px "Cormorant Garamond", Georgia, serif';
+    y = wrapCanvasText(ctx, customPlan.title, W / 2, y, 700, 40, 2);
+
+    // Tribute
+    y += 36;
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("TRIBUTE OWED", W / 2, y);
+    y += 36;
+    ctx.fillStyle = "#f6e2b3";
+    ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+    y = wrapCanvasText(ctx, customPlan.tribute, W / 2, y, 680, 34, 2);
+
+    // Divider before blessings
+    y += 28;
+    ctx.strokeStyle = rule;
+    ctx.beginPath();
+    ctx.moveTo(210, y);
+    ctx.lineTo(W - 210, y);
+    ctx.stroke();
+
+    // Blessings
+    y += 50;
+    ctx.fillStyle = "#c9a255";
+    ctx.font = '600 14px "Cinzel", Georgia, serif';
+    ctx.fillText("TERMS & BLESSINGS", W / 2, y);
+    y += 44;
+    ctx.textAlign = "left";
+    ctx.font = '500 24px "Cormorant Garamond", Georgia, serif';
+    customPlan.blessings.forEach((item) => {
+      ctx.fillStyle = "#c9a255";
+      ctx.fillText("◆", 108, y);
+      ctx.fillStyle = "#ebe2cf";
+      y = wrapCanvasText(ctx, item, 138, y, 650, 32, 2);
+      y += 16;
+    });
+
+    // Validity & Signoff
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(246, 226, 179, 0.85)";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("VALIDITY: UNTIL THE STARS BURN OUT (STRICTLY NON-REFUNDABLE)", W / 2, 1006);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#8f9e91";
+    ctx.font = 'italic 20px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText("Certified by Agent P (Grand Strategist) & Psyduck (Head of Chaos)", 88, 1088);
+    ctx.fillStyle = "rgba(201, 162, 85, 0.78)";
+    ctx.font = '500 14px "Cinzel", Georgia, serif';
+    ctx.fillText("REF ID: #FRP-2026-∞", 88, 1122);
+
+    // Crimson Wax Seal
+    const cx = 740, cy = 1094, r = 64;
+    ctx.save();
+    const sg = ctx.createRadialGradient(cx - 18, cy - 18, 6, cx, cy, r);
+    sg.addColorStop(0, "#ce373c");
+    sg.addColorStop(0.55, "#9b1e22");
+    sg.addColorStop(1, "#4e0c0f");
+    ctx.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const rad = r + Math.sin(a * 9) * 3.5;
+      const px = cx + Math.cos(a) * rad;
+      const py = cy + Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#611013";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(246, 226, 179, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff3d1";
+    ctx.font = '700 12px "Cinzel", Georgia, serif';
+    ctx.fillText("RECHARGE", cx, cy - 6);
+    ctx.font = '700 15px "Cinzel", Georgia, serif';
+    ctx.fillText("SEALED", cx, cy + 12);
+    ctx.fillStyle = "#f6e2b3";
+    ctx.font = '500 10px Georgia, serif';
+    ctx.fillText("◆ 2026 ◆", cx, cy + 28);
+    ctx.restore();
+
+    const safeName = recipient.replace(/[^a-z0-9_-]+/gi, "-").toLowerCase() || "friend";
+    const link = document.createElement("a");
+    link.download = `sacred-covenant-${safeName}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", (e) => {
+      if (customModeActive && customPlan) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        downloadCustomReceipt();
+      }
+    }, true);
+  }
+})();
+</script>
+<!-- === End Custom Plan Patch === -->
+
+
+
+
+
+    
+
+  
+  </body>
+</html>
